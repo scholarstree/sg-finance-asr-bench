@@ -28,6 +28,7 @@ data/cache/
 *.wav
 *.flac
 *.mp3
+!assets/samples/*.mp3
 *.ogg
 *.parquet
 *.arrow

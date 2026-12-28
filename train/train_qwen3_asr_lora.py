@@ -329,7 +329,7 @@ def train_lora(
     seed: int = 42,
     eval_rows_5_6: bool = True,
 ) -> Path:
-    from peft import LoraConfig, get_peft_model
+    from peft import LoraConfig, TaskType, get_peft_model
     from transformers import AutoProcessor, Qwen3ASRForConditionalGeneration
 
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -365,6 +365,7 @@ def train_lora(
         param.requires_grad = False
 
     lora_cfg = LoraConfig(
+        task_type=TaskType.CAUSAL_LM,
         r=lora_r,
         lora_alpha=lora_alpha,
         lora_dropout=lora_dropout,

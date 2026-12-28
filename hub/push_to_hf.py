@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 
 import torch
 
@@ -26,14 +27,14 @@ ROW_DISPLAY_ORDER: tuple[tuple[str, str, str], ...] = (
 )
 
 LOCKED_ROWS: tuple[tuple[str, str, str], ...] = (
-    ("row1_whisper_v3_turbo_zeroshot", "Row 1: `openai/whisper-large-v3-turbo` (Out-of-the-box)", "0.8B (MIT)"),
-    ("row2_whisper_v3_turbo_hotwords", "Row 2: `openai/whisper-large-v3-turbo` + Word List", "0.8B (MIT)"),
-    ("ext1_whisper_v3_turbo_singlish_zeroshot", "Ext-1: `mjwong/whisper-large-v3-turbo-singlish` (Public Singlish)", "0.8B (MIT)"),
-    ("ext2_whisper_v3_turbo_singlish_hotwords", "Ext-2: `mjwong/whisper-large-v3-turbo-singlish` + Word List", "0.8B (MIT)"),
-    ("row3_qwen3_asr_0.6b_zeroshot", "Row 3: `Qwen/Qwen3-ASR-0.6B` (Out-of-the-box)", "0.6B (Apache-2.0)"),
-    ("row4_qwen3_asr_0.6b_hotwords", "Row 4: `Qwen/Qwen3-ASR-0.6B` + Word List", "0.6B (Apache-2.0)"),
-    ("row5_qwen3_asr_0.6b_lora_zeroshot", "**Row 5: `Qwen3-ASR-0.6B-SG-Finance-LoRA` (Ours, No Word List)**", "0.6B (Apache-2.0)"),
-    ("row6_qwen3_asr_0.6b_lora_hotwords", "**Row 6: `Qwen3-ASR-0.6B-SG-Finance-LoRA` + Word List (Ours, Full)**", "0.6B (Apache-2.0)"),
+    ("row1_whisper_v3_turbo_zeroshot", "⚪ `openai/whisper-large-v3-turbo` (Out-of-the-box)", "0.8B · MIT"),
+    ("row2_whisper_v3_turbo_hotwords", "⚪ `openai/whisper-large-v3-turbo` + Word List", "0.8B · MIT"),
+    ("ext1_whisper_v3_turbo_singlish_zeroshot", "🟠 `mjwong/whisper-large-v3-turbo-singlish` (Public Singlish)", "0.8B · MIT"),
+    ("ext2_whisper_v3_turbo_singlish_hotwords", "🟠 `mjwong/whisper-large-v3-turbo-singlish` + Word List", "0.8B · MIT"),
+    ("row3_qwen3_asr_0.6b_zeroshot", "🔵 `Qwen/Qwen3-ASR-0.6B` (Out-of-the-box)", "0.6B · Apache-2.0"),
+    ("row4_qwen3_asr_0.6b_hotwords", "🔵 `Qwen/Qwen3-ASR-0.6B` + Word List", "0.6B · Apache-2.0"),
+    ("row5_qwen3_asr_0.6b_lora_zeroshot", "🟣 **`Qwen3-ASR-0.6B-SG-Finance-LoRA` (Ours, No Word List)**", "0.6B · Apache-2.0"),
+    ("row6_qwen3_asr_0.6b_lora_hotwords", "🟢 **`Qwen3-ASR-0.6B-SG-Finance-LoRA` + Word List (Ours, Full)**", "0.6B · Apache-2.0"),
 )
 
 
@@ -133,20 +134,27 @@ def push_artifacts_to_hub(
             "run `hf auth login` or export HF_TOKEN=<your_write_token> to push weights."
         )
 
+    samples_src = repo_root / "assets" / "samples"
+    if samples_src.exists():
+        ad_samples = adapter_dir / "samples"
+        ad_samples.mkdir(parents=True, exist_ok=True)
+        for mp3 in samples_src.glob("*.mp3"):
+            shutil.copyfile(mp3, ad_samples / mp3.name)
+    assets_src = repo_root / "assets"
+    if assets_src.exists():
+        ad_figs = adapter_dir / "figures"
+        ad_figs.mkdir(parents=True, exist_ok=True)
+        for png in assets_src.glob("*.png"):
+            shutil.copyfile(png, ad_figs / png.name)
+    shutil.copyfile(card_path, adapter_dir / "README.md")
+
     api = HfApi(token=token)
     api.create_repo(repo_id=hf_repo_id, repo_type="model", private=private, exist_ok=True)
     api.upload_folder(
         folder_path=str(adapter_dir),
         repo_id=hf_repo_id,
         repo_type="model",
-        commit_message="Upload Qwen3-ASR-0.6B-SG-Finance-LoRA adapter & processor",
-    )
-    api.upload_file(
-        path_or_fileobj=str(card_path),
-        path_in_repo="README.md",
-        repo_id=hf_repo_id,
-        repo_type="model",
-        commit_message="Add verified benchmark Model Card",
+        commit_message="Upload Qwen3-ASR-0.6B-SG-Finance-LoRA adapter, audio samples & Model Card",
     )
     print(f"Pushed PEFT LoRA adapter & Model Card to https://huggingface.co/{hf_repo_id}")
 
@@ -156,22 +164,37 @@ def push_artifacts_to_hub(
         merge_dir = cache_dir.parent / "merged_exports" / "qwen3_asr_0.6b_sg_finance_merged"
         merge_dir.mkdir(parents=True, exist_ok=True)
 
-        proc = AutoProcessor.from_pretrained("Qwen/Qwen3-ASR-0.6B-hf", cache_dir=str(cache_dir))
-        base = Qwen3ASRForConditionalGeneration.from_pretrained(
-            "Qwen/Qwen3-ASR-0.6B-hf",
-            torch_dtype=torch.bfloat16,
-            cache_dir=str(cache_dir),
-        )
-        peft_model = PeftModel.from_pretrained(base, str(adapter_dir))
-        merged = peft_model.merge_and_unload()
-        merged.save_pretrained(str(merge_dir), safe_serialization=True)
-        proc.save_pretrained(str(merge_dir))
+        if not (merge_dir / "model.safetensors").exists():
+            proc = AutoProcessor.from_pretrained("Qwen/Qwen3-ASR-0.6B-hf", cache_dir=str(cache_dir))
+            base = Qwen3ASRForConditionalGeneration.from_pretrained(
+                "Qwen/Qwen3-ASR-0.6B-hf",
+                torch_dtype=torch.bfloat16,
+                cache_dir=str(cache_dir),
+            )
+            peft_model = PeftModel.from_pretrained(base, str(adapter_dir))
+            merged = peft_model.merge_and_unload()
+            merged.save_pretrained(str(merge_dir), safe_serialization=True)
+            proc.save_pretrained(str(merge_dir))
 
-        merged_card_text = card_path.read_text(encoding="utf-8").replace(
-            "library_name: peft", "library_name: transformers", 1
+        merged_card_text = (
+            card_path.read_text(encoding="utf-8")
+            .replace("library_name: peft", "library_name: transformers", 1)
+            .replace(f"https://huggingface.co/{hf_repo_id}/resolve/main/samples/", f"https://huggingface.co/{merged_repo_id}/resolve/main/samples/")
+            .replace(f"https://huggingface.co/{hf_repo_id}/resolve/main/figures/", f"https://huggingface.co/{merged_repo_id}/resolve/main/figures/")
         )
         merged_card_path = merge_dir / "README.md"
         merged_card_path.write_text(merged_card_text, encoding="utf-8")
+
+        if samples_src.exists():
+            m_samples = merge_dir / "samples"
+            m_samples.mkdir(parents=True, exist_ok=True)
+            for mp3 in samples_src.glob("*.mp3"):
+                shutil.copyfile(mp3, m_samples / mp3.name)
+        if assets_src.exists():
+            m_figs = merge_dir / "figures"
+            m_figs.mkdir(parents=True, exist_ok=True)
+            for png in assets_src.glob("*.png"):
+                shutil.copyfile(png, m_figs / png.name)
 
         api.create_repo(repo_id=merged_repo_id, repo_type="model", private=private, exist_ok=True)
         api.upload_folder(
