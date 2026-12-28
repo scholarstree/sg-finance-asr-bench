@@ -1,0 +1,35 @@
+[project]
+name = "sg-finance-asr-bench"
+version = "0.1.0"
+description = "Benchmarking and parameter-efficient adaptation of sub-1B edge ASR models on Singapore banking and financial speech"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "accelerate>=1.2.0",
+    "audiomentations>=0.38.0",
+    "datasets>=3.2.0",
+    "edge-tts>=7.0.0",
+    "gradio>=5.0.0",
+    "huggingface-hub>=0.29.0",
+    "jiwer>=3.1.0",
+    "librosa>=0.10.2",
+    "matplotlib>=3.9.0",
+    "numpy>=1.26.4,<2.3.0",
+    "peft>=0.14.0",
+    "pyarrow>=17.0.0",
+    "pydantic>=2.9.0",
+    "pytest>=8.3.0",
+    "safetensors>=0.5.0",
+    "scipy>=1.14.0",
+    "soundfile>=0.13.0",
+    "torch>=2.5.0",
+    "torchaudio>=2.5.0",
+    "tqdm>=4.67.0",
+    "transformers>=4.50.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

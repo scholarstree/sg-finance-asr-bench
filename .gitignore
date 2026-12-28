@@ -1,0 +1,55 @@
+# Private planning & agent state (NEVER commit)
+PRIVATE_ANTIGRAVITY_SPEC_SG_ASR.md
+.antigravity/
+HANDOVER*.md
+
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Datasets, audio, and caches
+data/local_train/
+data/local_train_hybrid/
+data/local_val/
+data/local_val_expat/
+data/test_slice_a_sg_banking/
+data/test_slice_b_sg_entities/
+data/test_slice_c_control/
+data/raw/
+data/cache/
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.parquet
+*.arrow
+
+# Model checkpoints & weights
+checkpoints/
+outputs/
+adapters/
+merged_models/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# Bulk per-utterance transcript prediction dumps (keep summary JSONs & error analysis tracked)
+results/latest/
+results/*__test_slice_*.json
+results/*__local_val*.json
+
+# Secrets & local overrides
+.env
+.env.*
+hf_cache/
+wandb/

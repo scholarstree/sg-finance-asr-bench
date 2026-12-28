@@ -1,0 +1,67 @@
+{
+  "timestamp_utc": "2026-12-27T16:47:41.052528+00:00",
+  "passed": true,
+  "split_stats": {
+    "local_train": {
+      "num_utterances": 4000,
+      "total_hours": 27.263,
+      "total_duration_sec": 98148.47,
+      "unique_speakers": 0
+    },
+    "local_val": {
+      "num_utterances": 300,
+      "total_hours": 2.029,
+      "total_duration_sec": 7305.54,
+      "unique_speakers": 0
+    },
+    "test_slice_a_sg_banking": {
+      "num_utterances": 400,
+      "total_hours": 2.691,
+      "total_duration_sec": 9689.15,
+      "unique_speakers": 0
+    },
+    "test_slice_b_sg_entities": {
+      "num_utterances": 120,
+      "total_hours": 0.228,
+      "total_duration_sec": 821.72,
+      "unique_speakers": 8
+    },
+    "test_slice_c_control": {
+      "num_utterances": 100,
+      "total_hours": 0.198,
+      "total_duration_sec": 712.42,
+      "unique_speakers": 1
+    },
+    "local_train_hybrid": {
+      "num_utterances": 4640,
+      "total_hours": 28.667,
+      "total_duration_sec": 103200.59,
+      "unique_speakers": 12
+    },
+    "local_val_expat": {
+      "num_utterances": 60,
+      "total_hours": 0.122,
+      "total_duration_sec": 437.74,
+      "unique_speakers": 1
+    }
+  },
+  "train_val_vs_test_overlaps": {
+    "test_slice_a_sg_banking": {
+      "audio_sha256_overlap": 0,
+      "normalized_text_overlap": 0,
+      "speaker_id_overlap": 0
+    },
+    "test_slice_b_sg_entities": {
+      "audio_sha256_overlap": 0,
+      "normalized_text_overlap": 0,
+      "speaker_id_overlap": 0,
+      "carrier_4gram_overlap": 0
+    },
+    "test_slice_c_control": {
+      "audio_sha256_overlap": 0,
+      "normalized_text_overlap": 0,
+      "speaker_id_overlap": 0
+    }
+  },
+  "violations": []
+}
