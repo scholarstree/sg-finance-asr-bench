@@ -71,7 +71,7 @@ Looking across `25,914` words of real Singapore calls and `372` financial term m
    - Worse, on 20–30 second real conversations, the word list didn't reduce errors at all (`15.73%` → `16.26%`), and caused OpenAI's `Whisper-large-v3-turbo` to spiral into repeating phrases (`21.59%` → `23.86%`).
 2. **❌ Why the existing public Singlish model (`mjwong/whisper-large-v3-turbo-singlish`) broke finance & expat speech:**
    - Because all 800 million weights of that public model were retrained on raw, unpunctuated casual Singlish transcripts, it forgot standard financial formatting—turning `CICT` into `"c i c t"` and `SGD 1,200,000` into `"sgd one 2 0 0 0 0 0"`. Its unprompted financial term catch rate collapsed to **`23.66%`**, and its error rate on international expat speech jumped from `11.79%` to **`15.82%`**.
-3. **✅ Our Expat-Safe Fix:**
+3. **✅ Our Multi-Accent Fix:**
 
 ![System Architecture Overview](assets/architecture_overview.png)
 

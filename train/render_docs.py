@@ -151,7 +151,7 @@ def render_all_docs(repo_root: Path, hf_repo_id: str) -> None:
 
 # 🎙️ SGFinanceASRBench
 
-**An open Singapore financial speech benchmark (`620` test clips across `3` accent & domain slices) and an expat-safe `0.6B` speech model (`Apache-2.0`) running at `21x` real-time locally with zero cloud audio uploads.**
+**An open Singapore financial speech benchmark (`620` test clips across `3` accent & domain slices) and a multi-accent `0.6B` speech model (`Apache-2.0`) running at `21x` real-time locally with zero cloud audio uploads.**
 
 <p align="center" style="line-height: 1.85;">
   <a href="https://huggingface.co/{hf_repo_id}-merged"><img alt="Main Model BF16" src="https://img.shields.io/badge/%F0%9F%A4%97%20Model%20(BF16)-Qwen3--ASR--0.6B--SG--Finance-1A73E8?style=flat-square"></a>
@@ -352,7 +352,7 @@ uv run python -m hub.app_gradio --port 7860
 
 ```bibtex
 @misc{{sgfinanceasrbench2026,
-  title  = {{SGFinanceASRBench: Expat-Safe Speech Recognition for Singapore Banking and Finance}},
+  title  = {{SGFinanceASRBench: Multi-Accent Speech Recognition for Singapore Banking and Finance}},
   author = {{SGFinanceASRBench Contributors}},
   year   = {{2026}},
   url    = {{https://github.com/scholarstree/sg-finance-asr-bench}}
@@ -431,7 +431,7 @@ Looking across `25,914` words of real Singapore calls and `372` financial term m
    - Worse, on 20–30 second real conversations, the word list didn't reduce errors at all (`15.73%` → `16.26%`), and caused OpenAI's `Whisper-large-v3-turbo` to spiral into repeating phrases (`21.59%` → `23.86%`).
 2. **❌ Why the existing public Singlish model (`mjwong/whisper-large-v3-turbo-singlish`) broke finance & expat speech:**
    - Because all 800 million weights of that public model were retrained on raw, unpunctuated casual Singlish transcripts, it forgot standard financial formatting—turning `CICT` into `"c i c t"` and `SGD 1,200,000` into `"sgd one 2 0 0 0 0 0"`. Its unprompted financial term catch rate collapsed to **`23.66%`**, and its error rate on international expat speech jumped from `11.79%` to **`15.82%`**.
-3. **✅ Our Expat-Safe Fix:**
+3. **✅ Our Multi-Accent Fix:**
 
 ![System Architecture Overview](assets/architecture_overview.png)
 

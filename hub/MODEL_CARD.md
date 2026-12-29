@@ -18,7 +18,7 @@ tags:
 
 # 🎙️ Qwen3-ASR-0.6B-SG-Finance-LoRA
 
-**A compact, expat-safe (`Apache-2.0`) speech-to-text model for Singapore banking, wealth management, and mixed-accent teams, running at `21x` real-time on a single GPU with zero cloud audio uploads.**
+**A compact, multi-accent (`Apache-2.0`) speech-to-text model for Singapore banking, wealth management, and international teams, running at `21x` real-time on a single GPU with zero cloud audio uploads.**
 
 <p align="center" style="line-height: 1.85;">
   <a href="https://github.com/scholarstree/sg-finance-asr-bench"><img alt="GitHub Repo" src="https://img.shields.io/badge/GitHub-SGFinanceASRBench-181717?style=flat-square&logo=github"></a>
